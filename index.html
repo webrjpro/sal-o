@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- ========================================
+         INFORMAÇÕES DO SITE
+         ======================================== -->
+    <title>Studio Beauty - Salão de Beleza Premium</title>
+
+    <!-- ========================================
+         META TAGS - SEO E COMPARTILHAMENTO
+         Altere aqui as informações para redes sociais
+         ======================================== -->
+    <meta property="og:title" content="Studio Beauty - Salão de Beleza">
+    <meta property="og:description" content="Transformando sua beleza com excelência e sofisticação">
+    <meta property="og:type" content="website">
+
+    <!-- ========================================
+         BIBLIOTECAS EXTERNAS
+         Tailwind CSS, Fontes, Ícones e Animações
+         ======================================== -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <!-- ========================================
+         CONFIGURAÇÃO DE CORES DO TAILWIND
+         Altere as cores aqui para mudar todo o site
+         - primary: Cor principal (rosa)
+         - secondary: Cor de fundo clara
+         - accent: Cor de destaque/hover
+         - dark: Cor escura para textos
+         - light: Cor de fundo claro
+         - gold: Cor dourada para destaques
+         ======================================== -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#E91E63",    /* Rosa principal */
+              secondary: "#FCE4EC",  /* Rosa bem claro */
+              accent: "#C2185B",     /* Rosa escuro para hover */
+              dark: "#1A1A2E",       /* Azul escuro */
+              light: "#FFF5F7",      /* Branco rosado */
+              gold: "#FFD700",       /* Dourado */
+            },
+            fontFamily: {
+              serif: ['"Playfair Display"', "serif"],  /* Fonte títulos */
+              sans: ['"Poppins"', "sans-serif"],       /* Fonte textos */
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- ========================================
+         ESTILOS CSS CUSTOMIZADOS
+         ======================================== -->
+    <style>
+      html { scroll-behavior: smooth; }
+      
+      /* ===== LOADER - TELA DE CARREGAMENTO =====
+         Cores: Mude #E91E63 e #C2185B para alterar gradiente
+         Tempo: Controlado no JavaScript (1200ms) */
+      #page-loader {
+        position: fixed; inset: 0;
+        background: linear-gradient(135deg, #E91E63 0%, #C2185B 100%); /* Gradiente do loader */
+        z-index: 99999; display: flex; align-items: center; justify-content: center; flex-direction: column;
+        transition: opacity 0.6s ease, visibility 0.6s ease;
+      }
+      #page-loader.hidden { opacity: 0; visibility: hidden; }
+      .loader-beauty {
+        width: 60px; height: 60px;
+        border: 4px solid rgba(255,255,255,0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      /* ===== BARRA DE PROGRESSO DO SCROLL =====
+         Cores: Mude as cores no gradiente para personalizar */
+      #scroll-progress {
+        position: fixed; top: 0; left: 0; height: 4px; /* Altura da barra */
+        background: linear-gradient(90deg, #E91E63, #FF4081, #FFD700); /* Gradiente rosa > dourado */
+        z-index: 99999; transition: width 0.1s ease;
+      }
+
+      /* ===== CURSOR PERSONALIZADO =====
+         Cor: Mude #E91E63 para alterar cor do cursor */
+      .custom-cursor {
+        width: 20px; height: 20px; border: 2px solid #E91E63; /* Cor da borda */
+        border-radius: 50%; position: fixed; pointer-events: none;
+        z-index: 99998; transition: transform 0.15s ease, background 0.15s ease;
+        mix-blend-mode: difference;
+      }
+      .custom-cursor.hover { transform: scale(1.5); background: rgba(233, 30, 99, 0.3); } /* Cor ao passar em links */
+      @media (max-width: 768px) { .custom-cursor { display: none; } } /* Esconde no mobile */
+
+      /* ===== PARTÍCULAS FLUTUANTES =====
+         Cor: Mude #E91E63 para alterar cor das partículas
+         Quantidade: Controlada no JavaScript (20 partículas) */
+      #particles-container {
+        position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden;
+      }
+      .sparkle {
+        position: absolute; width: 4px; height: 4px; /* Tamanho das partículas */
+        background: #E91E63; border-radius: 50%; /* Cor das partículas */
+        animation: sparkle-float 8s linear infinite; opacity: 0;
+      }
+      @keyframes sparkle-float {
+        0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+        10% { opacity: 0.8; }
+        90% { opacity: 0.8; }
+        100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+      }
+
+      /* ===== NAVBAR - MENU SUPERIOR =====
+         Background: Branco com transparência e blur */
+      .glass-nav {
+        background: rgba(255, 255, 255, 0.95);
+        -webkit-backdrop-filter: blur(20px);
+        backdrop-filter: blur(20px);
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+      }
+      
+      /* ===== HERO - SEÇÃO PRINCIPAL =====
+         Cores: Mude as cores do gradiente aqui */
+      .hero-gradient {
+        background: linear-gradient(135deg, #E91E63 0%, #C2185B 50%, #880E4F 100%);
+      }
+      
+      /* ===== CARDS - EFEITO HOVER =====
+         Sombra: Cor rosa com transparência */
+      .card-hover {
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .card-hover:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 25px 50px -12px rgba(233, 30, 99, 0.25); /* Sombra rosa */
+      }
+      
+      /* ===== TEXTO BRILHANTE (SHIMMER) =====
+         Cores: Gradiente animado rosa */
+      .shimmer-text {
+        background: linear-gradient(90deg, #E91E63 0%, #FF4081 50%, #E91E63 100%);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: shimmer 3s linear infinite;
+      }
+      @keyframes shimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+      }
+      
+      /* ===== ANIMAÇÃO FLUTUANTE ===== */
+      .floating {
+        animation: floating 3s ease-in-out infinite;
+      }
+      @keyframes floating {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+      }
+
+      /* ===== BOTÃO VOLTAR AO TOPO =====
+         Cor: Gradiente rosa, mude as cores aqui */
+      #back-to-top {
+        position: fixed; bottom: 100px; right: 24px;
+        width: 50px; height: 50px;
+        background: linear-gradient(135deg, #E91E63, #C2185B); /* Gradiente do botão */
+        border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        color: white; cursor: pointer; opacity: 0; visibility: hidden;
+        transform: translateY(20px); transition: all 0.3s ease; z-index: 50;
+        box-shadow: 0 4px 15px rgba(233, 30, 99, 0.4); /* Sombra rosa */
+      }
+      #back-to-top.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+      #back-to-top:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(233, 30, 99, 0.5); }
+
+      /* ===== CALENDÁRIO ===== */
+      .calendar-day {
+        width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+        border-radius: 50%; cursor: pointer; transition: all 0.3s ease;
+        background: white/10; color: white;
+      }
+      .calendar-day:hover:not(.disabled) { background: rgba(255,255,255,0.3); transform: scale(1.1); }
+      .calendar-day.selected { background: white; color: #E91E63; font-weight: bold; }
+      .calendar-day.disabled { opacity: 0.3; cursor: not-allowed; }
+      .time-slot {
+        background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3);
+        color: white; cursor: pointer; transition: all 0.3s ease;
+      }
+      .time-slot:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
+      .time-slot.selected { background: white; color: #E91E63; border-color: white; }
+
+      /* ===== NÚMEROS/ESTATÍSTICAS =====
+         Cores: Gradiente rosa para dourado */
+      .counter-number {
+        font-size: 3rem; font-weight: 700;
+        background: linear-gradient(135deg, #E91E63, #FFD700);
+        -webkit-background-clip: text; background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      /* ===== EFEITO GLOW (BRILHO) =====
+         Cor: Rosa com transparência */
+      .glow-effect { box-shadow: 0 0 30px rgba(233, 30, 99, 0.3), 0 0 60px rgba(233, 30, 99, 0.1); }
+
+      /* Menu mobile aberto trava scroll */
+      body.menu-open { overflow: hidden; }
+    </style>
+  </head>
+
+  <body class="font-sans text-dark bg-light">
+    
+    <!-- ========================================
+         LOADER - TELA DE CARREGAMENTO
+         Mude o texto "Studio Beauty" abaixo
+         ======================================== -->
+    <div id="page-loader">
+      <div class="loader-beauty"></div>
+      <p class="text-white mt-6 font-serif text-2xl">Studio Beauty</p>
+    </div>
+
+    <!-- BARRA DE PROGRESSO DO SCROLL -->
+    <div id="scroll-progress"></div>
+
+    <!-- CURSOR PERSONALIZADO (Desktop) -->
+    <div class="custom-cursor"></div>
+
+    <!-- PARTÍCULAS DECORATIVAS -->
+    <div id="particles-container"></div>
+
+    <!-- ========================================
+         NAVBAR - MENU DE NAVEGAÇÃO
+         Altere os links e nome do salão aqui
+         ======================================== -->
+    <header class="fixed w-full top-0 z-50 glass-nav">
+      <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+        <!-- LOGO/NOME DO SALÃO -->
+        <a href="#" class="text-2xl md:text-3xl font-serif font-bold text-primary">
+          Studio<span class="text-accent">Beauty</span>
+        </a>
+        <!-- MENU DESKTOP -->
+        <nav class="hidden md:flex space-x-8 items-center">
+          <a href="#home" class="text-dark hover:text-primary transition font-medium">Início</a>
+          <a href="#sobre" class="text-dark hover:text-primary transition font-medium">Sobre</a>
+          <a href="#servicos" class="text-dark hover:text-primary transition font-medium">Serviços</a>
+          <a href="#galeria" class="text-dark hover:text-primary transition font-medium">Galeria</a>
+          <a href="#contato" class="bg-primary text-white px-6 py-2 rounded-full hover:bg-accent transition shadow-lg">Agendar</a>
+        </nav>
+        <!-- BOTÃO MENU MOBILE -->
+        <button id="menu-toggle" aria-label="Abrir menu" class="md:hidden text-primary">
+          <i data-lucide="menu" class="w-7 h-7"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Menu -->
+    <!-- ========================================
+         MENU MOBILE (TELA CHEIA)
+         Altere os links aqui se alterar no menu desktop
+         ======================================== -->
+    <div id="mobile-menu" class="fixed inset-0 bg-white z-40 hidden md:hidden flex-col items-center justify-center">
+      <button onclick="closeMobileMenu()" aria-label="Fechar menu" class="absolute top-6 right-6 text-primary"><i data-lucide="x" class="w-8 h-8"></i></button>
+      <a href="#home" class="text-2xl text-dark hover:text-primary py-3" onclick="closeMobileMenu()">Início</a>
+      <a href="#sobre" class="text-2xl text-dark hover:text-primary py-3" onclick="closeMobileMenu()">Sobre</a>
+      <a href="#servicos" class="text-2xl text-dark hover:text-primary py-3" onclick="closeMobileMenu()">Serviços</a>
+      <a href="#galeria" class="text-2xl text-dark hover:text-primary py-3" onclick="closeMobileMenu()">Galeria</a>
+      <a href="#contato" class="bg-primary text-white px-8 py-3 rounded-full mt-4" onclick="closeMobileMenu()">Agendar</a>
+    </div>
+
+    <!-- ========================================
+         HERO - SEÇÃO PRINCIPAL (BANNER)
+         Altere textos, subtítulo e botões aqui
+         ======================================== -->
+    <section id="home" class="min-h-screen flex items-center justify-center relative overflow-hidden">
+      <!-- IMAGEM DE CAPA -->
+      <div class="absolute inset-0 z-0">
+        <img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?w=1920" alt="Salão de Beleza Premium" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-b from-primary/80 via-primary/60 to-primary/90"></div>
+      </div>
+      
+      <div class="container mx-auto px-6 text-center text-white relative z-10">
+        <!-- Badge/Etiqueta superior -->
+        <span class="inline-block px-6 py-2 bg-white/20 backdrop-blur rounded-full text-sm mb-6" data-aos="fade-up">
+          ✨ Bem-vinda ao Studio Beauty
+        </span>
+        <!-- Título principal -->
+        <h1 class="text-4xl md:text-6xl lg:text-7xl font-serif font-bold mb-6" data-aos="fade-up" data-aos-delay="100">
+          Sua Beleza Merece<br/>o <span class="text-pink-200">Melhor</span>
+        </h1>
+        <!-- Subtítulo -->
+        <p class="text-lg md:text-xl text-white/90 max-w-2xl mx-auto mb-8" data-aos="fade-up" data-aos-delay="200">
+          Transformamos seu visual com técnicas exclusivas e produtos premium. Venha viver uma experiência única de beleza.
+        </p>
+        <!-- Botões de ação -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-center" data-aos="fade-up" data-aos-delay="300">
+          <a href="#contato" class="bg-white text-primary px-8 py-4 rounded-full font-semibold hover:bg-pink-100 transition shadow-xl">
+            <i data-lucide="calendar" class="inline w-5 h-5 mr-2"></i>Agendar Horário
+          </a>
+          <a href="#servicos" class="border-2 border-white text-white px-8 py-4 rounded-full font-semibold hover:bg-white/10 transition">
+            Ver Serviços
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================
+         SOBRE - INFORMAÇÕES DA EMPRESA
+         Altere textos, imagem e números aqui
+         ======================================== -->
+    <section id="sobre" class="py-20 bg-white">
+      <div class="container mx-auto px-6">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+          <div class="relative" data-aos="fade-right">
+            <div class="absolute -top-4 -left-4 w-full h-full border-4 border-primary rounded-2xl"></div>
+            <!-- IMAGEM DO SOBRE - Troque a URL da imagem aqui -->
+            <img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600" alt="Salão" class="relative rounded-2xl shadow-2xl w-full h-96 object-cover"/>
+            <!-- Badge flutuante com número -->
+            <div class="absolute -bottom-6 -right-6 bg-primary text-white p-6 rounded-2xl shadow-xl floating">
+              <p class="text-3xl font-bold">15+</p>
+              <p class="text-sm">Anos de Experiência</p>
+            </div>
+          </div>
+          <div data-aos="fade-left">
+            <span class="text-primary font-semibold uppercase tracking-wider">Sobre Nós</span>
+            <h2 class="text-4xl md:text-5xl font-serif font-bold mt-2 mb-6">
+              Um Espaço Dedicado à <span class="text-primary">Sua Beleza</span>
+            </h2>
+            <p class="text-gray-600 mb-6 leading-relaxed">
+              Há mais de 15 anos transformando vidas através da beleza. Nosso salão oferece um ambiente acolhedor, com profissionais altamente qualificados e os melhores produtos do mercado.
+            </p>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="flex items-center gap-3 p-4 bg-secondary rounded-xl">
+                <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white">
+                  <i data-lucide="award" class="w-6 h-6"></i>
+                </div>
+                <span class="font-medium">Profissionais Certificados</span>
+              </div>
+              <div class="flex items-center gap-3 p-4 bg-secondary rounded-xl">
+                <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white">
+                  <i data-lucide="sparkles" class="w-6 h-6"></i>
+                </div>
+                <span class="font-medium">Produtos Premium</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================
+         SERVIÇOS - LISTA DE SERVIÇOS E PREÇOS
+         Para cada serviço: ícone, nome, descrição e preço
+         Ícones: https://lucide.dev/icons/
+         ======================================== -->
+    <section id="servicos" class="py-20 bg-secondary">
+      <div class="container mx-auto px-6">
+        <!-- Título da seção -->
+        <div class="text-center mb-16">
+          <span class="text-primary font-semibold uppercase tracking-wider" data-aos="fade-up">Nossos Serviços</span>
+          <h2 class="text-4xl md:text-5xl font-serif font-bold mt-2" data-aos="fade-up">
+            O Que <span class="shimmer-text">Oferecemos</span>
+          </h2>
+        </div>
+        
+        <!-- Grid de serviços -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          
+          <!-- SERVIÇO 1 - Corte Feminino -->
+          <div class="bg-white p-8 rounded-2xl card-hover" data-aos="fade-up" data-aos-delay="100">
+            <div class="w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-2xl flex items-center justify-center text-white mb-6">
+              <i data-lucide="scissors" class="w-8 h-8"></i> <!-- Ícone -->
+            </div>
+            <h3 class="text-2xl font-serif font-bold mb-3">Corte Feminino</h3> <!-- Nome do serviço -->
+            <p class="text-gray-600 mb-4">Cortes modernos e personalizados para realçar sua beleza natural.</p> <!-- Descrição -->
+            <div class="flex justify-between items-center pt-4 border-t">
+              <span class="text-2xl font-bold text-primary">R$ 80,00</span> <!-- PREÇO -->
+              <button class="bg-primary text-white px-4 py-2 rounded-full text-sm hover:bg-accent transition">Agendar</button>
+            </div>
+          </div>
+
+          <!-- SERVIÇO 2 - Coloração -->
+          <div class="bg-white p-8 rounded-2xl card-hover" data-aos="fade-up" data-aos-delay="150">
+            <div class="w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-2xl flex items-center justify-center text-white mb-6">
+              <i data-lucide="paintbrush" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-2xl font-serif font-bold mb-3">Coloração</h3>
+            <p class="text-gray-600 mb-4">Colorações vibrantes com produtos de alta qualidade e durabilidade.</p>
+            <div class="flex justify-between items-center pt-4 border-t">
+              <span class="text-2xl font-bold text-primary">R$ 150,00</span>
+              <button class="bg-primary text-white px-4 py-2 rounded-full text-sm hover:bg-accent transition">Agendar</button>
+            </div>
+          </div>
+
+          <!-- SERVIÇO 3 - Luzes e Mechas -->
+          <div class="bg-white p-8 rounded-2xl card-hover" data-aos="fade-up" data-aos-delay="200">
+            <div class="w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-2xl flex items-center justify-center text-white mb-6">
+              <i data-lucide="sparkles" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-2xl font-serif font-bold mb-3">Luzes e Mechas</h3>
+            <p class="text-gray-600 mb-4">Iluminação perfeita para dar vida e movimento aos seus cabelos.</p>
+            <div class="flex justify-between items-center pt-4 border-t">
+              <span class="text-2xl font-bold text-primary">R$ 250,00</span>
+              <button class="bg-primary text-white px-4 py-2 rounded-full text-sm hover:bg-accent transition">Agendar</button>
+            </div>
+          </div>
+
+          <!-- SERVIÇO 4 - Escova e Penteado -->
+          <div class="bg-white p-8 rounded-2xl card-hover" data-aos="fade-up" data-aos-delay="250">
+            <div class="w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-2xl flex items-center justify-center text-white mb-6">
+              <i data-lucide="wind" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-2xl font-serif font-bold mb-3">Escova e Penteado</h3>
+            <p class="text-gray-600 mb-4">Escovas modeladoras e penteados para todas as ocasiões.</p>
+            <div class="flex justify-between items-center pt-4 border-t">
+              <span class="text-2xl font-bold text-primary">R$ 60,00</span>
+              <button class="bg-primary text-white px-4 py-2 rounded-full text-sm hover:bg-accent transition">Agendar</button>
+            </div>
+          </div>
+
+          <!-- SERVIÇO 5 - Hidratação -->
+          <div class="bg-white p-8 rounded-2xl card-hover" data-aos="fade-up" data-aos-delay="300">
+            <div class="w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-2xl flex items-center justify-center text-white mb-6">
+              <i data-lucide="droplet" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-2xl font-serif font-bold mb-3">Hidratação Profunda</h3>
+            <p class="text-gray-600 mb-4">Tratamentos intensivos para cabelos saudáveis e brilhantes.</p>
+            <div class="flex justify-between items-center pt-4 border-t">
+              <span class="text-2xl font-bold text-primary">R$ 90,00</span>
+              <button class="bg-primary text-white px-4 py-2 rounded-full text-sm hover:bg-accent transition">Agendar</button>
+            </div>
+          </div>
+
+          <!-- SERVIÇO 6 - Dia da Noiva -->
+          <div class="bg-white p-8 rounded-2xl card-hover" data-aos="fade-up" data-aos-delay="350">
+            <div class="w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-2xl flex items-center justify-center text-white mb-6">
+              <i data-lucide="crown" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-2xl font-serif font-bold mb-3">Dia da Noiva</h3>
+            <p class="text-gray-600 mb-4">Pacote completo para o dia mais especial da sua vida.</p>
+            <div class="flex justify-between items-center pt-4 border-t">
+              <span class="text-2xl font-bold text-primary">R$ 500,00</span>
+              <button class="bg-primary text-white px-4 py-2 rounded-full text-sm hover:bg-accent transition">Agendar</button>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================
+         GALERIA - PORTFÓLIO DE TRABALHOS
+         Troque as URLs das imagens e legendas
+         ======================================== -->
+    <section id="galeria" class="py-20 bg-white">
+      <div class="container mx-auto px-6">
+        <div class="text-center mb-16">
+          <span class="text-primary font-semibold uppercase tracking-wider" data-aos="fade-up">Portfólio</span>
+          <h2 class="text-4xl md:text-5xl font-serif font-bold mt-2" data-aos="fade-up">
+            Nossos <span class="shimmer-text">Trabalhos</span>
+          </h2>
+        </div>
+        
+        <!-- Grid de imagens da galeria -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <!-- IMAGEM 1 -->
+          <div class="relative group overflow-hidden rounded-2xl aspect-square" data-aos="zoom-in">
+            <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=400" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" alt="Trabalho"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent opacity-0 group-hover:opacity-100 transition flex items-end p-4">
+              <span class="text-white font-semibold">Corte + Coloração</span> <!-- Legenda -->
+            </div>
+          </div>
+          <!-- IMAGEM 2 -->
+          <div class="relative group overflow-hidden rounded-2xl aspect-square" data-aos="zoom-in" data-aos-delay="100">
+            <img src="https://images.unsplash.com/photo-1492106087820-71f1a00d2b11?w=400" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" alt="Trabalho"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent opacity-0 group-hover:opacity-100 transition flex items-end p-4">
+              <span class="text-white font-semibold">Luzes Naturais</span>
+            </div>
+          </div>
+          <!-- IMAGEM 3 -->
+          <div class="relative group overflow-hidden rounded-2xl aspect-square" data-aos="zoom-in" data-aos-delay="200">
+            <img src="https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=400" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" alt="Trabalho"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent opacity-0 group-hover:opacity-100 transition flex items-end p-4">
+              <span class="text-white font-semibold">Penteado Noiva</span>
+            </div>
+          </div>
+          <!-- IMAGEM 4 -->
+          <div class="relative group overflow-hidden rounded-2xl aspect-square" data-aos="zoom-in" data-aos-delay="300">
+            <img src="https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?w=400" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" alt="Trabalho"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent opacity-0 group-hover:opacity-100 transition flex items-end p-4">
+              <span class="text-white font-semibold">Balayage</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contato -->
+    <section id="contato" class="py-20 hero-gradient text-white">
+      <div class="container mx-auto px-6">
+        <div class="max-w-5xl mx-auto">
+          <div class="text-center mb-12">
+            <h2 class="text-4xl md:text-5xl font-serif font-bold mb-4" data-aos="fade-up">Agende Seu Horário</h2>
+            <p class="text-xl text-white/80" data-aos="fade-up" data-aos-delay="100">Entre em contato e marque sua transformação! ✨</p>
+          </div>
+          
+          <div class="grid lg:grid-cols-2 gap-10">
+            <!-- Calendário -->
+            <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-8" data-aos="fade-right">
+              <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                <i data-lucide="calendar" class="w-6 h-6"></i> Escolha a Data
+              </h3>
+              <div class="flex items-center justify-between mb-6">
+                <button aria-label="Mês anterior" onclick="changeMonth(-1)" class="p-2 hover:bg-white/20 rounded-full transition">
+                  <i data-lucide="chevron-left" class="w-6 h-6"></i>
+                </button>
+                <span id="currentMonthYear" class="text-xl font-bold"></span>
+                <button aria-label="Próximo mês" onclick="changeMonth(1)" class="p-2 hover:bg-white/20 rounded-full transition">
+                  <i data-lucide="chevron-right" class="w-6 h-6"></i>
+                </button>
+              </div>
+              <div class="grid grid-cols-7 gap-2 text-center mb-4">
+                <span class="text-white/60 text-sm font-medium">Dom</span>
+                <span class="text-white/60 text-sm font-medium">Seg</span>
+                <span class="text-white/60 text-sm font-medium">Ter</span>
+                <span class="text-white/60 text-sm font-medium">Qua</span>
+                <span class="text-white/60 text-sm font-medium">Qui</span>
+                <span class="text-white/60 text-sm font-medium">Sex</span>
+                <span class="text-white/60 text-sm font-medium">Sáb</span>
+              </div>
+              <div id="calendar-grid" class="grid grid-cols-7 gap-2 justify-items-center"></div>
+            </div>
+            
+            <!-- Formulário -->
+            <div class="space-y-6" data-aos="fade-left">
+              <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-8">
+                <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                  <i data-lucide="scissors" class="w-6 h-6"></i> Serviço
+                </h3>
+                <select id="serviceSelect" aria-label="Selecione o serviço" class="w-full p-4 rounded-xl bg-white/20 border border-white/30 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50">
+                  <option value="" class="text-gray-800">Selecione o serviço...</option>
+                  <option value="Corte Feminino - R$ 80" class="text-gray-800">Corte Feminino - R$ 80</option>
+                  <option value="Coloração - R$ 150" class="text-gray-800">Coloração - R$ 150</option>
+                  <option value="Luzes e Mechas - R$ 250" class="text-gray-800">Luzes e Mechas - R$ 250</option>
+                  <option value="Escova e Penteado - R$ 60" class="text-gray-800">Escova e Penteado - R$ 60</option>
+                  <option value="Hidratação Profunda - R$ 90" class="text-gray-800">Hidratação Profunda - R$ 90</option>
+                  <option value="Dia da Noiva - R$ 500" class="text-gray-800">Dia da Noiva - R$ 500</option>
+                </select>
+              </div>
+              
+              <div id="timeSection" class="bg-white/10 backdrop-blur-lg rounded-2xl p-8 opacity-50 pointer-events-none transition-all">
+                <h3 class="text-2xl font-bold mb-2 flex items-center gap-3">
+                  <i data-lucide="clock" class="w-6 h-6"></i> Horário
+                </h3>
+                <p class="text-white/60 mb-4">Data selecionada: <span id="selectedDateDisplay">--</span></p>
+                <div id="timeSlotsContainer" class="grid grid-cols-4 gap-3"></div>
+              </div>
+              
+              <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-8">
+                <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                  <i data-lucide="user" class="w-6 h-6"></i> Seus Dados
+                </h3>
+                <input type="text" id="clientName" placeholder="Seu nome completo" class="w-full p-4 rounded-xl bg-white/20 border border-white/30 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50">
+              </div>
+              
+              <button id="btnAgendar" onclick="finalizeBooking()" disabled class="w-full py-5 bg-white text-primary rounded-2xl font-bold text-lg hover:bg-pink-100 transition shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3">
+                <i data-lucide="message-circle" class="w-6 h-6"></i> Confirmar Agendamento via WhatsApp
+              </button>
+            </div>
+          </div>
+          
+          <div class="grid md:grid-cols-3 gap-6 mt-12" data-aos="fade-up">
+            <div class="bg-white/10 backdrop-blur p-6 rounded-2xl text-center">
+              <i data-lucide="map-pin" class="w-8 h-8 mx-auto mb-3"></i>
+              <p>Rua das Flores, 123<br/>Centro - São Paulo</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur p-6 rounded-2xl text-center">
+              <i data-lucide="clock" class="w-8 h-8 mx-auto mb-3"></i>
+              <p>Seg - Sáb<br/>09h às 20h</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur p-6 rounded-2xl text-center">
+              <i data-lucide="phone" class="w-8 h-8 mx-auto mb-3"></i>
+              <p>(21) 97743-4614</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================
+         FOOTER - RODAPÉ
+         Altere nome, ano, e links das redes sociais
+         ======================================== -->
+    <footer class="bg-dark text-white py-10">
+      <div class="container mx-auto px-6 text-center">
+        <!-- NOME DO SALÃO -->
+        <p class="text-2xl font-serif font-bold mb-4">Studio<span class="text-primary">Beauty</span></p>
+        <!-- ANO DO COPYRIGHT -->
+        <p class="text-gray-400">© 2026 Studio Beauty. Todos os direitos reservados.</p>
+        <!-- REDES SOCIAIS - Altere os links href="#" para as URLs reais -->
+        <div class="flex justify-center gap-4 mt-6">
+          <a href="#" aria-label="Instagram" class="w-10 h-10 bg-primary rounded-full flex items-center justify-center hover:bg-accent transition">
+            <i data-lucide="instagram" class="w-5 h-5"></i>
+          </a>
+          <a href="#" aria-label="Facebook" class="w-10 h-10 bg-primary rounded-full flex items-center justify-center hover:bg-accent transition">
+            <i data-lucide="facebook" class="w-5 h-5"></i>
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- BOTÃO VOLTAR AO TOPO -->
+    <button id="back-to-top"><i data-lucide="chevron-up" class="w-6 h-6"></i></button>
+
+    <!-- ========================================
+         WHATSAPP FLUTUANTE
+         Altere o número no link (5511999999999 = +55 11 99999-9999)
+         ======================================== -->
+    <a href="https://wa.me/5521977434614" target="_blank" rel="noopener" aria-label="WhatsApp" class="fixed bottom-6 right-6 bg-green-500 text-white p-4 rounded-full shadow-2xl hover:bg-green-600 transition z-50 hover:scale-110">
+      <i data-lucide="message-circle" class="w-7 h-7"></i>
+    </a>
+
+    <!-- ========================================
+         SCRIPTS JAVASCRIPT
+         Configurações de comportamento do site
+         ======================================== -->
+    <script>
+      /* ===== LOADER =====
+         Tempo de exibição: 1200ms (1.2 segundos) */
+      window.addEventListener('load', () => {
+        setTimeout(() => { document.getElementById('page-loader').classList.add('hidden'); }, 1200);
+      });
+
+      /* ===== INICIALIZAÇÃO ===== */
+      lucide.createIcons(); // Ativa os ícones Lucide
+      AOS.init({ duration: 800, once: true }); // Animações AOS (800ms)
+
+      /* ===== BARRA DE PROGRESSO DO SCROLL ===== */
+      window.addEventListener('scroll', () => {
+        const progress = document.getElementById('scroll-progress');
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        progress.style.width = (scrollTop / docHeight) * 100 + '%';
+      });
+
+      /* ===== BOTÃO VOLTAR AO TOPO =====
+         Aparece após rolar 500px */
+      const backToTop = document.getElementById('back-to-top');
+      window.addEventListener('scroll', () => {
+        backToTop.classList.toggle('visible', window.scrollY > 500);
+      });
+      backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      /* ===== CURSOR PERSONALIZADO ===== */
+      const cursor = document.querySelector('.custom-cursor');
+      document.addEventListener('mousemove', (e) => {
+        cursor.style.left = e.clientX - 10 + 'px';
+        cursor.style.top = e.clientY - 10 + 'px';
+      });
+      document.querySelectorAll('a, button').forEach(el => {
+        el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+        el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+      });
+
+      /* ===== PARTÍCULAS FLUTUANTES =====
+         Quantidade: 20 partículas (mude o número no loop) */
+      const particles = document.getElementById('particles-container');
+      for (let i = 0; i < 20; i++) {
+        const p = document.createElement('div');
+        p.classList.add('sparkle');
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDelay = Math.random() * 8 + 's';
+        particles.appendChild(p);
+      }
+
+      /* ===== MENU MOBILE ===== */
+      document.getElementById('menu-toggle').addEventListener('click', () => {
+        document.getElementById('mobile-menu').classList.remove('hidden');
+        document.getElementById('mobile-menu').classList.add('flex');
+        document.body.classList.add('menu-open');
+      });
+      function closeMobileMenu() {
+        document.getElementById('mobile-menu').classList.add('hidden');
+        document.getElementById('mobile-menu').classList.remove('flex');
+        document.body.classList.remove('menu-open');
+      }
+
+      // ===== SISTEMA DE AGENDAMENTO =====
+      let currentDate = new Date();
+      let selectedDate = null;
+      let selectedTime = null;
+      const monthNames = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+      const availableTimes = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
+
+      function initCalendar() { renderCalendar(); }
+
+      function changeMonth(step) {
+        currentDate.setMonth(currentDate.getMonth() + step);
+        renderCalendar();
+      }
+
+      function renderCalendar() {
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+        document.getElementById("currentMonthYear").innerText = `${monthNames[month]} ${year}`;
+        
+        const firstDayIndex = new Date(year, month, 1).getDay();
+        const lastDay = new Date(year, month + 1, 0).getDate();
+        const grid = document.getElementById("calendar-grid");
+        grid.innerHTML = "";
+        
+        for (let i = 0; i < firstDayIndex; i++) {
+          grid.appendChild(document.createElement("div"));
+        }
+        
+        const today = new Date();
+        today.setHours(0,0,0,0);
+
+        for (let i = 1; i <= lastDay; i++) {
+          const date = new Date(year, month, i);
+          const dayDiv = document.createElement("div");
+          dayDiv.innerText = i;
+          dayDiv.classList.add("calendar-day", "text-sm");
+          
+          const isWorkDay = date.getDay() !== 0;
+
+          if (date < today || !isWorkDay) {
+            dayDiv.classList.add("disabled");
+          } else {
+            dayDiv.onclick = () => selectDate(date, dayDiv);
+            if (selectedDate && date.getTime() === selectedDate.getTime()) {
+              dayDiv.classList.add("selected");
+            }
+          }
+          grid.appendChild(dayDiv);
+        }
+      }
+
+      function selectDate(date, element) {
+        document.querySelectorAll(".calendar-day").forEach(el => el.classList.remove("selected"));
+        selectedDate = date;
+        element.classList.add("selected");
+        
+        const timeSection = document.getElementById("timeSection");
+        timeSection.classList.remove("opacity-50", "pointer-events-none");
+        
+        const dateStr = date.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
+        document.getElementById("selectedDateDisplay").innerText = dateStr;
+        
+        renderTimeSlots();
+        checkFormValidity();
+      }
+
+      function renderTimeSlots() {
+        const container = document.getElementById("timeSlotsContainer");
+        container.innerHTML = "";
+        selectedTime = null;
+        
+        availableTimes.forEach(time => {
+          const btn = document.createElement("button");
+          btn.innerHTML = `<span>${time}</span>`;
+          btn.classList.add("time-slot", "py-3", "rounded-xl", "text-sm", "font-bold");
+          btn.onclick = () => selectTime(time, btn);
+          container.appendChild(btn);
+        });
+        checkFormValidity();
+      }
+
+      function selectTime(time, element) {
+        document.querySelectorAll(".time-slot").forEach(el => el.classList.remove("selected"));
+        element.classList.add("selected");
+        selectedTime = time;
+        checkFormValidity();
+      }
+
+      document.getElementById("serviceSelect").addEventListener("change", checkFormValidity);
+      document.getElementById("clientName").addEventListener("input", checkFormValidity);
+
+      function checkFormValidity() {
+        const service = document.getElementById("serviceSelect").value;
+        const name = document.getElementById("clientName").value;
+        const btn = document.getElementById("btnAgendar");
+        
+        if (service && selectedDate && selectedTime && name.trim() !== "") {
+          btn.disabled = false;
+        } else {
+          btn.disabled = true;
+        }
+      }
+
+      function finalizeBooking() {
+        const service = document.getElementById("serviceSelect").value;
+        const name = document.getElementById("clientName").value;
+        const dateStr = selectedDate.toLocaleDateString('pt-BR');
+        
+        const message = `Olá! 💇‍♀️ Gostaria de agendar um horário no Studio Beauty.%0A%0A*👤 Cliente:* ${name}%0A*✨ Serviço:* ${service}%0A*📅 Data:* ${dateStr}%0A*⏰ Horário:* ${selectedTime}%0A%0AAguardo confirmação! 💖`;
+        
+        window.open(`https://wa.me/5521977434614?text=${message}`, '_blank');
+      }
+
+      initCalendar();
+    </script>
+  </body>
+</html>
